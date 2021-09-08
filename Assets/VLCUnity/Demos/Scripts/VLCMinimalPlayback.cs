@@ -1,4 +1,5 @@
 using UnityEngine;
+using System.Runtime.InteropServices;
 using System;
 using LibVLCSharp;
 
@@ -11,7 +12,35 @@ public class VLCMinimalPlayback : MonoBehaviour
     const int seekTimeDelta = 5000;
     Texture2D tex = null;
     bool playing;
-    
+
+    [DllImport("VLCUnityPlugin", CallingConvention = CallingConvention.Cdecl)]
+    static extern void RegisterDebugCallback(debugCallback cb);
+    //Create string param callback delegate
+    delegate void debugCallback(IntPtr request, int color, int size);
+    enum Color { red, green, blue, black, white, yellow, orange };
+    [AOT.MonoPInvokeCallback(typeof(debugCallback))]
+    static void OnDebugCallback(IntPtr request, int color, int size)
+    {
+        //Ptr to string
+        string debug_string = Marshal.PtrToStringAnsi(request, size);
+
+        //Add Specified Color
+        debug_string =
+            String.Format("{0}{1}{2}{3}{4}",
+            "<color=",
+            ((Color)color).ToString(),
+            ">",
+            debug_string,
+            "</color>"
+            );
+
+        UnityEngine.Debug.Log(debug_string);
+    }
+    void OnEnable()
+    {
+        RegisterDebugCallback(OnDebugCallback);
+    }
+
     void Awake()
     {
         TextureHelper.FlipTextures(transform);
@@ -99,6 +128,7 @@ public class VLCMinimalPlayback : MonoBehaviour
 
             _mediaPlayer.Size(0, ref i_videoWidth, ref i_videoHeight);
             var texptr = _mediaPlayer.GetTexture(i_videoWidth, i_videoHeight, out bool updated);
+
             if (i_videoWidth != 0 && i_videoHeight != 0 && updated && texptr != IntPtr.Zero)
             {
                 Debug.Log("Creating texture with height " + i_videoHeight + " and width " + i_videoWidth);
@@ -114,6 +144,7 @@ public class VLCMinimalPlayback : MonoBehaviour
         else if (tex != null)
         {
             var texptr = _mediaPlayer.GetTexture((uint)tex.width, (uint)tex.height, out bool updated);
+
             if (updated)
             {
                 tex.UpdateExternalTexture(texptr);
