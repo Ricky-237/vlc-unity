@@ -55,7 +55,7 @@ libvlc_unity_set_color_space(int color_space)
     s_color_space = color_space;
 }
 
-extern "C" void UNITY_INTERFACE_EXPORT UNITY_INTERFACE_API Print(char* toPrint)
+extern "C" void UNITY_INTERFACE_EXPORT UNITY_INTERFACE_API Log(char* toPrint)
 {
     DEBUG("%s", toPrint);
 }

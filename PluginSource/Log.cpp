@@ -27,6 +27,7 @@ void debugmsg( const char* fmt, ...)
     _vsnprintf(buff, msgsize + 1, fmt, args);
     buff[msgsize] = '\0';
     OutputDebugString(buff);
+    Debug::Log(buff);
     free(buff);
 #elif UNITY_ANDROID
     __android_log_vprint(ANDROID_LOG_INFO, "VLCUnity", fmt, args);
@@ -92,6 +93,6 @@ void Debug::send_log(const std::stringstream &ss, const Color &color) {
 //-------------------------------------------------------------------
 
 //Create a callback delegate
-void RegisterDebugCallback(FuncCallBack cb) {
+void SetLogCallback(FuncCallBack cb) {
     callbackInstance = cb;
 }

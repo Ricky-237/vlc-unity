@@ -16,7 +16,7 @@ extern "C"
 {
     typedef void(*FuncCallBack)(const char* message, int color, int size);
     static FuncCallBack callbackInstance = nullptr;
-    DLLExport void RegisterDebugCallback(FuncCallBack cb);
+    DLLExport void SetLogCallback(FuncCallBack cb);
 }
 
 //Color Enum
