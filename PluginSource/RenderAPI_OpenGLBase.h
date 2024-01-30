@@ -43,6 +43,7 @@ public:
 
     virtual bool makeCurrent(bool) = 0;
 
+    void setColorSpace(int color_space) override;
     void* getVideoFrame(unsigned width, unsigned height, bool* out_updated) override;
 
 private:
@@ -57,7 +58,7 @@ private:
     size_t idx_swap = 1;
     size_t idx_display = 2;
     bool updated = false;
-
+    bool m_linear = false;
 #ifdef SHOW_WATERMARK
     OpenGLWatermark watermark;
 #endif

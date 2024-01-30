@@ -106,7 +106,7 @@ bool RenderAPI_OpenGLBase::resize(void* opaque, const libvlc_video_render_cfg_t 
     output->full_range = true;
     output->colorspace = libvlc_video_colorspace_BT709;
     output->primaries  = libvlc_video_primaries_BT709;
-    output->transfer   = libvlc_video_transfer_func_SRGB;
+    output->transfer   = that->m_linear ? libvlc_video_transfer_func_LINEAR : libvlc_video_transfer_func_SRGB;
     output->orientation = libvlc_video_orient_bottom_right;
 
     return true;
@@ -127,6 +127,10 @@ void RenderAPI_OpenGLBase::swap(void* opaque)
     glBindFramebuffer(GL_FRAMEBUFFER, that->fbo[that->idx_render]);
 }
 
+void RenderAPI_OpenGLBase::setColorSpace(int color_space)
+{
+    m_linear = color_space == 1;
+}
 
 void* RenderAPI_OpenGLBase::getVideoFrame(unsigned width, unsigned height, bool* out_updated)
 {
