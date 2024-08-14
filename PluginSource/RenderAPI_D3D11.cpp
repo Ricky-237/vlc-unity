@@ -141,6 +141,21 @@ void Report_cb(void *opaque,
     me->Report(report_size_change, report_mouse_move, report_mouse_press, report_mouse_release, report_opaque);
 }
 
+bool IsWindows7()
+{
+#if !defined(UWP)
+    OSVERSIONINFO osvi = {};
+    osvi.dwOSVersionInfoSize = sizeof(OSVERSIONINFO);
+
+    if (GetVersionEx(&osvi))
+    {
+        // Windows 7 corresponds to version 6.1
+        return (osvi.dwMajorVersion == 6 && osvi.dwMinorVersion == 1);
+    }
+#endif
+    return false;
+}
+
 RenderAPI* CreateRenderAPI_D3D11()
 {
     return new RenderAPI_D3D11();
@@ -246,8 +261,13 @@ void ReadWriteTexture::Update(UINT width, UINT height, ID3D11Device *m_d3deviceU
     texDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
     texDesc.Height = height;
     texDesc.Width  = width;
-    
-    texDesc.MiscFlags |= D3D11_RESOURCE_MISC_SHARED | D3D11_RESOURCE_MISC_SHARED_NTHANDLE;
+
+    texDesc.MiscFlags |= D3D11_RESOURCE_MISC_SHARED;
+
+    if (!IsWindows7())
+    {
+        texDesc.MiscFlags |= D3D11_RESOURCE_MISC_SHARED_NTHANDLE;
+    }
     
     HRESULT hr;
     hr = m_d3deviceUnity->CreateTexture2D( &texDesc, NULL, &m_textureUnity );
@@ -287,7 +307,16 @@ void ReadWriteTexture::Update(UINT width, UINT height, ID3D11Device *m_d3deviceU
     }
     
     ID3D11Texture2D* textureVLC;
-    hr = d3d11VLC1->OpenSharedResource1(m_sharedHandle, __uuidof(ID3D11Texture2D), (void**)&textureVLC);
+    
+    if (IsWindows7())
+    {
+        hr = d3d11VLC1->OpenSharedResource(m_sharedHandle, __uuidof(ID3D11Texture2D), (void**)&textureVLC);
+    }
+    else
+    {
+        hr = d3d11VLC1->OpenSharedResource1(m_sharedHandle, __uuidof(ID3D11Texture2D), (void**)&textureVLC);
+    }
+
     if(FAILED(hr))
     {
         // _com_error error(hr);
