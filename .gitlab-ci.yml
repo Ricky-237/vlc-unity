@@ -47,11 +47,11 @@ variables:
     image:
         name: $VLC_ANDROID_IMAGE
     script: |
-        git clone https://code.videolan.org/videolan/vlc-android && cd vlc-android
+        git clone https://code.videolan.org/robUx4/vlc-android && cd vlc-android && git checkout static-c++
         git clone https://code.videolan.org/videolan/libvlcjni && cd libvlcjni
         git clone https://code.videolan.org/videolan/vlc/ --depth=1
         cd ..
-        ANDROID_HOME=/sdk/android-sdk-linux ./buildsystem/compile.sh -l -b -r -a ${ANDROID_ABI}
+        ANDROID_HOME=/sdk/android-sdk-linux ./buildsystem/compile.sh -l -b -r -a ${ANDROID_ABI} ${CONFIG_ARGS}
     artifacts:
         paths:
             - vlc-android/libvlcjni/libvlc/jni
@@ -65,7 +65,7 @@ variables:
     stage: build-unity-plugin
     script:
         - export PATH="$HOME/sandbox/bin:$PATH"
-        - PKG_CONFIG_PATH=./vlc-android/libvlcjni/libvlc/jni/pkgconfig/${ANDROID_ABI} meson setup --cross-file=cross/android-${ANDROID_ABI}-ndk25.txt build_android_${ANDROID_ABI} ${ARGS_TRIAL} --buildtype release
+        - PKG_CONFIG_PATH=./vlc-android/libvlcjni/libvlc/jni/pkgconfig/${ANDROID_ABI} meson setup --cross-file=cross/android-${ANDROID_ABI}-ndk25.txt build_android_${ANDROID_ABI} ${STATIC_BUILD} ${ARGS_TRIAL} --buildtype release
         - ninja -C build_android_${ANDROID_ABI}
     artifacts:
         paths:
@@ -80,6 +80,12 @@ libvlc-android-armv7:
 libvlc-android-armv8:
     extends: .libvlc-android-common
     variables: *variables-android-armv8
+
+libvlc-android-armv8-static:
+    extends: .libvlc-android-common
+    variables:
+      <<: *variables-android-armv8
+      CONFIG_ARGS: "--static-cpp"
 
 libvlc-android-x86:
     extends: .libvlc-android-common
@@ -102,6 +108,14 @@ unity-android-armv8:
     variables: *variables-android-armv8
     dependencies:
       - libvlc-android-armv8
+
+unity-android-armv8-static:
+    extends: .unity-android-common
+    variables:
+      <<: *variables-android-armv8
+      STATIC_BUILD: "-Dstatic_android=true"
+    dependencies:
+      - libvlc-android-armv8-static
 
 unity-android-x86:
     extends: .unity-android-common
@@ -485,7 +499,7 @@ package-unity-plugins-pro:
         TYPE: pro
     dependencies:
         - libvlc-android-armv7
-        - libvlc-android-armv8
+        - libvlc-android-armv8-static
         - libvlc-android-x86_64
         - libvlc-android-x86
         - libvlc-win-x86_64
@@ -496,7 +510,7 @@ package-unity-plugins-pro:
         - libvlcsharp-all
         - libvlcsharp-ios
         - unity-android-armv7
-        - unity-android-armv8
+        - unity-android-armv8-static
         - unity-android-x86
         - unity-android-x86_64
         - unity-plugin-ios-aarch64
